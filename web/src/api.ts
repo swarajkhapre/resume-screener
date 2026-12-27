@@ -1,3 +1,4 @@
+import { send } from "#backend";
 import { useCallback, useEffect, useState } from "react";
 
 export type Outcome = "shortlist" | "review" | "reject";
@@ -34,6 +35,9 @@ export type Preview = { counts: Counts; moves: { id: number; name: string; from:
 export type HistoryEvent = { id: number; at: string; who: string; what: string; data: Record<string, unknown> };
 export type Options = { signup: boolean; skills: string[]; cities: string[]; samples: string[] };
 
+/** The in-browser version could not start; the message is for the visitor. */
+export class StartError extends Error {}
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
     super(message);
@@ -46,14 +50,14 @@ export async function call<T>(method: string, path: string, body?: unknown, sign
   let res: Response;
   try {
     const form = body instanceof FormData;
-    res = await fetch(`/api${path}`, {
+    res = await send(`/api${path}`, {
       method, signal,
       headers: body && !form ? { "Content-Type": "application/json" } : undefined,
       body: form ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
+    throw new ApiError(e instanceof StartError ? e.message : "Can't reach the server. Check your connection and try again.", 0);
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);

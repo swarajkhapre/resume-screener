@@ -1,3 +1,4 @@
+import { IN_BROWSER, useStatus } from "#backend";
 import { useState } from "react";
 import { call, type Company, errorText, type State, useOptions } from "./api";
 import { Badge, Mark, Problem } from "./ui";
@@ -11,6 +12,7 @@ const EXAMPLE: { name: string; out: "shortlist" | "review" | "reject"; marks: St
 export function Landing({ onIn }: { onIn: (c: Company) => void }) {
   const [mode, setMode] = useState<"demo" | "in" | "up">("demo");
   const { signup } = useOptions();
+  const status = useStatus();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,8 +40,11 @@ export function Landing({ onIn }: { onIn: (c: Company) => void }) {
         {error && <Problem text={error} />}
         {mode === "demo" ? (
           <>
-            <button className="btn primary big" disabled={busy} onClick={() => go("/demo")}>{busy ? "Setting up…" : "Open the demo"}</button>
-            <p className="quiet">No sign-up. You get a private workspace with sample jobs and resumes, deleted after 24 hours.</p>
+            <button className="btn primary big" disabled={busy} onClick={() => go("/demo")}>{busy ? status || "Setting up…" : "Open the demo"}</button>
+            <p className="quiet">
+              {IN_BROWSER ? "No sign-up. The whole app runs in this browser tab, so resumes you open never leave your computer. The first start downloads about 15 MB."
+                : "No sign-up. You get a private workspace with sample jobs and resumes, deleted after 24 hours."}
+            </p>
             {signup && <p>
               <button className="link" onClick={() => swap("in")}>Sign in</button> or <button className="link" onClick={() => swap("up")}>create a company account</button>
             </p>}

@@ -1,5 +1,6 @@
 import "@fontsource-variable/hanken-grotesk";
 import "./styles.css";
+import { hasSession, IN_BROWSER, useStatus } from "#backend";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ApiError, call, type Company, errorText, signedOut } from "./api";
@@ -36,7 +37,9 @@ function App() {
   const [company, setCompany] = useState<Company | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
+  const status = useStatus();
   const load = () => {
+    if (!hasSession()) return setState("ready");
     setState("loading");
     call<Company>("GET", "/me").then(
       (c) => (setCompany(c), setState("ready")),
@@ -59,7 +62,7 @@ function App() {
     <>
       <a className="skip" href="#root" onClick={(e) => (e.preventDefault(), document.querySelector("main")?.scrollIntoView())}>Skip to content</a>
       <header className="top">
-        <a className="brand" href="#/"><img src="/icon.svg" alt="" width="24" height="24" />Resume Screener</a>
+        <a className="brand" href="#/"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="24" height="24" />Resume Screener</a>
         {company && (
           <nav aria-label="Main">
             <a href="#/">Jobs</a><a href="#/company">Company</a>
@@ -67,8 +70,8 @@ function App() {
           </nav>
         )}
       </header>
-      {company?.demo_until && <p className="demo">Demo workspace, only you can see it. Deleted {new Date(company.demo_until).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.</p>}
-      {state === "loading" ? <main><Loading /></main> : state === "error" ? <main><Problem text={error} retry={load} /></main>
+      {company?.demo_until && <p className="demo">{IN_BROWSER ? "Demo workspace, kept only in this browser." : "Demo workspace, only you can see it."} Deleted {new Date(company.demo_until).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.</p>}
+      {state === "loading" ? <main>{status ? <p className="quiet" role="status">{status}</p> : <Loading />}</main> : state === "error" ? <main><Problem text={error} retry={load} /></main>
         : company ? <Page company={company} setCompany={setCompany} /> : <Landing onIn={(c) => (history.replaceState(null, "", "#/"), setCompany(c))} />}
     </>
   );

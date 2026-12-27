@@ -4,6 +4,8 @@
 
 Screens resumes against each company's own rules, and shows the line behind every answer. FastAPI, React, Postgres or SQLite, Docker.
 
+**[Open the live demo](https://swarajkhapre.github.io/resume-screener/)** (no sign-up; the first start downloads about 15 MB)
+
 ![A job's candidates, with one column per rule](docs/candidates.jpg)
 
 - **Your rules.** Eight rule types: skills, years with a skill, total experience, education, location, notice period, job titles, and words. Any rule can be a must-have. Company-wide rules apply to every job.
@@ -37,12 +39,13 @@ uvicorn --factory app.main:create_app --port 8010
 
 ## Put it online
 
+**GitHub Pages (the live demo).** Pages can't run a server, so [the build](backend/scripts/build_pages.py) puts the backend in the page: the same FastAPI app, rules and SQLite database run inside the visitor's browser through [Pyodide](https://pyodide.org). Resumes never leave their computer, and there is no server to sleep or pay for. Only threads, sockets and the PDF engine are swapped, in [boot.py](web/src/boot.py). Every push to `main` [publishes it](.github/workflows/pages.yml).
+
+**A real server**, for company accounts, shared data and the API: run the Docker image anywhere. [render.yaml](render.yaml) sets up Render's free plan:
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/swarajkhapre/resume-screener)
 
-[render.yaml](render.yaml) sets up Render's free plan. Two things to know about that plan:
-
-- It sleeps after 15 minutes without visitors, and the next visit takes about a minute to load.
-- Its disk is wiped on every restart. The demo doesn't mind, but accounts would vanish, so sign-up is off. To turn it on, set `DATABASE_URL` to a Postgres database and `ALLOW_SIGNUP` to `true`.
+That plan sleeps after 15 minutes without visitors and wipes its disk on every restart, so sign-up is off there. To turn it on, set `DATABASE_URL` to a Postgres database and `ALLOW_SIGNUP` to `true`.
 
 ## How it works
 
@@ -81,7 +84,7 @@ Limited to Render's free plan (0.1 CPU, 512 MB), in Docker on a laptop: 24 secon
 
 ## Security
 
-- Every visitor to the demo gets a private workspace, deleted after 24 hours. Companies can't reach each other's data; [the tests](backend/tests/test_api.py) try every route.
+- Every visitor to the demo gets a private workspace that expires after 24 hours. Companies can't reach each other's data; [the tests](backend/tests/test_api.py) try every route.
 - Uploaded files are never stored, only their text. Size, page and line limits keep a crafted file from tying up the server.
 - Passwords are hashed with scrypt. Session tokens and API keys are stored only as hashes.
 - Rate limits, a strict content security policy, cross-site request checks, and CSV cells that can't run as formulas.

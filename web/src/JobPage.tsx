@@ -1,3 +1,4 @@
+import { IN_BROWSER, send as request } from "#backend";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call, type Candidate, cleanRules, type Company, errorText, type HistoryEvent, type Job, type Outcome, type Preview, type Rule, type Uploaded, useLoad, useOptions } from "./api";
 import { incomplete, newId, Num, RuleEditor } from "./Rules";
@@ -77,13 +78,25 @@ function Candidates({ job }: { job: Job }) {
   const trySamples = async () => {
     try {
       const files = await Promise.all(samples.map(async (n) => {
-        const r = await fetch(`/api/samples/${n}`);
+        const r = await request(`/api/samples/${n}`);
         if (!r.ok) throw new Error("The sample files could not be loaded.");
         return new File([await r.blob()], n);
       }));
       await send(files);
     } catch (e) {
       setProgress([{ file: "Sample files", state: "error", message: errorText(e) }]);
+    }
+  };
+
+  // There is no server to link to in the browser version, so the file is made here.
+  const saveCsv = async () => {
+    try {
+      const url = URL.createObjectURL(await (await request(`/api/jobs/${job.id}/export.csv`)).blob());
+      const a = Object.assign(document.createElement("a"), { href: url, download: "candidates.csv" });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (e) {
+      setProgress([{ file: "CSV", state: "error", message: errorText(e) }]);
     }
   };
 
@@ -131,7 +144,8 @@ function Candidates({ job }: { job: Job }) {
             {(["all", "shortlist", "review", "reject"] as const).map((k) => (
               <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{k === "all" ? "Everyone" : OUTCOME[k]} <b>{counts[k]}</b></button>
             ))}
-            <a className="link" href={`/api/jobs/${job.id}/export.csv`} download>Download CSV</a>
+            {IN_BROWSER ? <button className="link" onClick={saveCsv}>Download CSV</button>
+              : <a className="link" href={`/api/jobs/${job.id}/export.csv`} download>Download CSV</a>}
           </div>
           {shown.length === 0 ? <p className="quiet pad">Nobody here yet.</p> : (
             <div className="gridwrap" tabIndex={0} role="region" aria-label="Candidates and rules">

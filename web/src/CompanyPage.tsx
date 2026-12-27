@@ -1,3 +1,4 @@
+import { IN_BROWSER } from "#backend";
 import { useState } from "react";
 import { call, cleanRules, type Company, errorText, type Rule } from "./api";
 import { incomplete, RuleEditor } from "./Rules";
@@ -51,7 +52,7 @@ export function CompanyPage({ company, onChange }: { company: Company; onChange:
           {unfinished && <span className="warn">Finish or remove the empty rule first.</span>}
         </div>
       </form>
-      <ApiKey has={company.has_key} onChange={(has_key) => onChange({ ...company, has_key })} />
+      {!IN_BROWSER && <ApiKey has={company.has_key} onChange={(has_key) => onChange({ ...company, has_key })} />}
     </main>
   );
 }

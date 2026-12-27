@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base /resume-screener/ --outDir dist-pages"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
@@ -12,9 +13,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@hyzyla/pdfium": "^3.0.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "pyodide": "^314.0.8",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

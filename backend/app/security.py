@@ -5,6 +5,7 @@ import secrets
 import threading
 import time
 from collections import deque
+from functools import lru_cache
 
 _N, _R, _P = 2**14, 8, 1
 
@@ -18,12 +19,14 @@ def hash_password(password: str) -> str:
     return "scrypt$" + "$".join(base64.b64encode(b).decode() for b in (salt, _derive(password, salt)))
 
 
-_NOBODY = hash_password(secrets.token_hex())
+@lru_cache(maxsize=1)
+def _nobody() -> str:
+    return hash_password(secrets.token_hex())
 
 
 def check_password(password: str, stored: str | None) -> bool:
     """With no stored hash it still does the work, so timing doesn't reveal which emails exist."""
-    _, salt, want = (stored or _NOBODY).split("$")
+    _, salt, want = (stored or _nobody()).split("$")
     same = hmac.compare_digest(_derive(password, base64.b64decode(salt)), base64.b64decode(want))
     return same and stored is not None
 
