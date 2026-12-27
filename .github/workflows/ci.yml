@@ -40,6 +40,10 @@ jobs:
         run: |
           docker run -d --name app -p 8000:8000 --memory 512m --read-only --tmpfs /tmp --cap-drop ALL -v data:/data resume-screener
           for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
-          curl -fs localhost:8000/ | grep -q Resume Screener
-          curl -fs -c jar -X POST localhost:8000/api/demo
-          curl -fs -b jar localhost:8000/api/jobs | grep -q "Senior Data Analyst" || { docker logs app; exit 1; }
+          # Files, not pipes: "grep -q" stops reading early, which curl reports as a failure.
+          trap 'docker logs app' ERR
+          curl -fsS -o page.html localhost:8000/
+          grep -q "Resume Screener" page.html
+          curl -fsS -c jar -o demo.json -X POST localhost:8000/api/demo
+          curl -fsS -b jar -o jobs.json localhost:8000/api/jobs
+          grep -q "Senior Data Analyst" jobs.json
