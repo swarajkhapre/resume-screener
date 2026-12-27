@@ -110,6 +110,12 @@ def test_rules_on_personal_characteristics_are_refused(term, kind, field):
         Policy(rules=[{"kind": kind, field: [term]}])
 
 
+def test_postgraduate_diploma_is_not_a_plain_diploma():
+    rule = {"kind": "education", "level": 2}
+    assert one(rule, CV.replace("B.Tech in Mechanical Engineering", "Post Graduate Diploma in Data Science"))["state"] == "met"
+    assert one(rule, CV.replace("B.Tech in Mechanical Engineering", "Diploma in Mechanical Engineering"))["state"] == "partial"
+
+
 def test_overlapping_jobs_count_once():
     text = CV.replace("Jan 2022 - Dec 2022", "Jan 2023 - Present").replace("Support Intern", "Consultant")
     assert "4 years across 2 dated jobs" in one({"kind": "experience", "years": 4}, text)["reason"]

@@ -230,6 +230,8 @@ _DEGREES = [
     (3, re.compile(r"\bM\.(?:S|E|A)\.?(?=[\s,(]|$)|\bM[SA] (?:in|\()|\bME (?:in|\()")),
     (2, re.compile(r"\bB\.? ?Tech\b|\bB\.? ?Sc\b|\bB\.? ?Com\b|\bBCA\b|\bBBA\b|\bBMS\b|\bBachelor(?:['’]?s| of| in)?\b|\bLL\.?B\b", re.I)),
     (2, re.compile(r"\bB\.(?:S|E|A)\.?(?=[\s,(]|$)|\bB[SAE] (?:in|\()|\bBE,|\bBE (?:Computer|Mechanical|Electr|Civil|IT)")),
+    # A postgraduate diploma needs a degree first, so it counts as at least that.
+    (2, re.compile(r"\b(?:Post[ -]?Graduate|P\.?G\.?)\s+Diploma\b", re.I)),
     (1, re.compile(r"\bDiploma\b|\bAssociate(?:['’]?s)? (?:degree|of)\b|\bPolytechnic\b", re.I)),
 ]  # fmt: skip
 _IN_PROGRESS = re.compile(r"\b(?:pursuing|expected|ongoing|in progress|currently enrolled|final year)\b", re.I)
