@@ -1,0 +1,19 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: resume-screener
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECURE_COOKIES
+        value: "true"
+      # Render's proxy is the only way in, so read the visitor's address from its header.
+      # A visitor can fake that header, which is why the rate limits also have a site-wide cap.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # The free disk is wiped on every restart. Accounts would vanish, so they stay off
+      # until DATABASE_URL points at a Postgres database. The demo works either way.
+      - key: ALLOW_SIGNUP
+        value: "false"
